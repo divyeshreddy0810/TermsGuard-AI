@@ -23,11 +23,11 @@ A browser extension + local Flask backend that analyzes Terms & Conditions in re
 
 An extraction → retrieval → generation pipeline (report Section III):
 
-1. The content script scrapes the **main content** (`<main>`/`<article>` when the page has one, otherwise the body). The backend then drops navigation lines — anything under 40 characters or without a space — and truncates what remains to **3,000 characters**. Without this the first 3,000 characters of a real site are menus and headings, not terms.
+1. The content script scrapes the **main content** (`<main>`/`<article>` when the page has one, otherwise the body). The backend then drops navigation lines — anything under 40 characters or without a space. Without this the leading text of a real site is menus and headings, not terms. There is no length limit: the whole page is analysed.
 2. The text is split into **512-token overlapping chunks** (50-token overlap) and each chunk is embedded with `all-MiniLM-L6-v2` (384 dimensions).
 3. **FAISS** (HNSW, cosine similarity) retrieves the **top-3** most similar clauses for each chunk from the reference corpus (see below).
 4. The **three most confident flagged clauses** and their retrieved reference clauses are passed to `google/flan-t5-base`, which writes a plain-language summary grounded in that context. (The report describes summarising the top-3 *chunks*; summarising the flagged clauses instead is both clearer and about 3x faster, since the inputs are single sentences rather than 512-token blocks.)
-5. The first **15 sentences** are classified with **Algorithm 1**: the label of whichever corpus holds the sentence's most similar reference clause, with that cosine similarity as the confidence.
+5. **Every sentence** is classified with **Algorithm 1**: the label of whichever corpus holds the sentence's most similar reference clause, with that cosine similarity as the confidence.
 
 ### Choosing the pipeline
 
@@ -153,7 +153,7 @@ That is the whole thing. `run.py` creates the virtual environment if it is missi
 | `python3 run.py --setup` | Create the venv and install dependencies, then exit |
 | `python3 run.py --port 5002` | Serve on a different port |
 
-Startup is about 40 seconds (it embeds 5,394 reference clauses); the first analysis after that takes ~8 s and later ones about 4 s.
+Startup is about 40 seconds (it embeds 6,642 reference clauses). After that, a real policy page takes 1.3-7.0 s with the default settings (median over five live pages, 3,406-14,525 words), and 4.6-19.3 s with `legalbert-knn`.
 
 Then in Chrome or Brave: open any Terms & Conditions page, click the **Terms Guard AI** icon, and click **Analyze This Page**.
 
@@ -285,7 +285,8 @@ Fair sentences count as `ethical`, so "Unfair P/R/F1" is the interesting column:
 - Algorithm 1 has no neutral label, so everything that isn't close to an unfair clause is reported as ethical.
 - Combining the two corpora costs accuracy in each domain against a specialist corpus (contract F1 0.784 → 0.734, privacy F1 0.853 → 0.836) in exchange for covering both.
 - The polarity check only catches minimal pairs. A clause that states the opposite in different words still slips through.
-- Only the first 3,000 characters of a page are analyzed, and only the first 15 sentences are classified.
+- The whole page is analyzed and every sentence is classified, so latency and the number of false alarms both grow with document length.
+- The risk level is a ratio of unfair to fair clauses. Fair clauses outnumber unfair ones on every real page tested, so the verdict reads Low even when hundreds of clauses are flagged; the thresholds predate full-page coverage and have not been re-tuned.
 - `flan-t5-base` summaries are mostly extractive — it tends to restate one sentence from the terms or a retrieved clause rather than paraphrase.
 
 ## Legal-BERT

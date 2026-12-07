@@ -1,0 +1,41 @@
+{
+  "unfair_tos_only": {
+    "clauses": 5331,
+    "contract": {
+      "precision": 0.7688,
+      "recall": 0.7733,
+      "f1": 0.771
+    },
+    "privacy": {
+      "precision": 0.6667,
+      "recall": 0.0079,
+      "f1": 0.0156
+    }
+  },
+  "opp115_only": {
+    "clauses": 1311,
+    "contract": {
+      "precision": 0.0844,
+      "recall": 0.4593,
+      "f1": 0.1426
+    },
+    "privacy": {
+      "precision": 0.8784,
+      "recall": 0.8819,
+      "f1": 0.8802
+    }
+  },
+  "merged": {
+    "clauses": 6642,
+    "contract": {
+      "precision": 0.5677,
+      "recall": 0.7558,
+      "f1": 0.6484
+    },
+    "privacy": {
+      "precision": 0.8889,
+      "recall": 0.8189,
+      "f1": 0.8525
+    }
+  }
+}

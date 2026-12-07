@@ -22,6 +22,9 @@ Three modes:
               habits rather than on meaning
   agreement   do LIME and SHAP, two different approximations, name the same words?
               Methods that disagree with each other cannot both be trusted
+  categories  which words drive each of the eight unfairness categories, explaining
+              against that category's own output rather than the overall verdict
+  figures     charts and a highlighted-text page from whatever has already been run
 
 Offline only: ~10 seconds per clause, far too slow for the extension, which is why
 the live tool explains itself through retrieval evidence instead.
@@ -180,6 +183,153 @@ def agreement(clause_count=20, samples=400):
     print(f"saved {OUT}/lime_shap_agreement.json")
 
 
+def category_predictor(classifier, tokeniser, index):
+    """Probability for one category, so a clause can be explained against the label it carries."""
+    import torch
+
+    def predict(texts):
+        out = []
+        for start in range(0, len(texts), BATCH):
+            batch = tokeniser(list(texts[start:start + BATCH]), padding=True, truncation=True,
+                              max_length=256, return_tensors="pt")
+            with torch.no_grad():
+                probability = classifier(**batch).logits.sigmoid()[:, index].numpy()
+            out.append(np.stack([1 - probability, probability], axis=1))
+        return np.concatenate(out)
+
+    return predict
+
+
+def categories(per_category=4, samples=300):
+    """Top words per unfairness category - the model's own view of what each one means."""
+    import app
+
+    tokeniser, classifier = app.get_legalbert()
+    labels = [classifier.config.id2label[i] for i in range(classifier.config.num_labels)]
+    rows = app.load_unfair_tos("test")
+    explainer = LimeTextExplainer(class_names=["no", "yes"], bow=False, random_state=0)
+
+    result = {}
+    for index, category in enumerate(labels):
+        examples = [r["text"].strip() for r in rows
+                    if category in r["labels"] and 60 <= len(r["text"].strip()) <= 300][:per_category]
+        if not examples:
+            continue
+        predict = category_predictor(classifier, tokeniser, index)
+        weights = collections.defaultdict(list)
+        for text in examples:
+            for token, weight in explainer.explain_instance(text, predict, num_features=6,
+                                                            num_samples=samples, labels=(1,)).as_list(label=1):
+                if weight > 0:
+                    weights[token.lower().strip(".,;:()\"' ")].append(weight)
+        ranked = sorted(((t, len(w), float(np.mean(w))) for t, w in weights.items() if t),
+                        key=lambda row: row[1] * row[2], reverse=True)[:6]
+        result[category] = [{"token": t, "clauses": c, "mean_weight": round(m, 4)} for t, c, m in ranked]
+        print(f"{category:26s} {', '.join(f'{t}(+{m:.2f})' for t, _, m in ranked)}", flush=True)
+
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, "category_tokens.json"), "w") as f:
+        json.dump({"clauses_per_category": per_category, "samples_per_clause": samples, "categories": result}, f, indent=1)
+    print(f"\nsaved {OUT}/category_tokens.json")
+
+
+def shade(weight, strongest):
+    """Red for pushing towards unfair, green for pulling away - opacity by strength."""
+    alpha = min(abs(weight) / strongest, 1.0) * 0.75 if strongest else 0
+    colour = "220,60,50" if weight > 0 else "30,140,90"
+    return f"background: rgba({colour}, {alpha:.2f})"
+
+
+def figures():
+    """Charts and a highlighted-text page from the saved explanations."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    def load(name):
+        path = os.path.join(OUT, name)
+        return json.load(open(path)) if os.path.exists(path) else None
+
+    tokens, category_tokens, agreement_data = load("lime_tokens.json"), load("category_tokens.json"), load("lime_shap_agreement.json")
+    figures_dir = os.path.join(OUT, "figures")
+    os.makedirs(figures_dir, exist_ok=True)
+    written = []
+
+    if tokens:
+        ranked = [t for t in tokens["ranked_tokens"] if t["token"] not in FUNCTION_WORDS][:12][::-1]
+        fig, ax = plt.subplots(figsize=(7, 4.5))
+        ax.barh([t["token"] for t in ranked], [t["mean_weight"] for t in ranked], color="#1d5e54")
+        ax.set_xlabel("mean LIME weight towards 'unfair'")
+        ax.set_title(f"Words driving Legal-BERT's verdicts ({tokens['clauses_explained']} clauses)")
+        for i, t in enumerate(ranked):
+            ax.text(t["mean_weight"] + 0.003, i, f"{t['clauses']} clauses", va="center", fontsize=8, color="#666")
+        ax.set_xlim(0, max(t["mean_weight"] for t in ranked) * 1.35)
+        fig.tight_layout(); fig.savefig(os.path.join(figures_dir, "lime_top_tokens.png"), dpi=150); plt.close(fig)
+        written.append("lime_top_tokens.png")
+
+        # one clause, every word it attributed
+        clause = tokens["per_clause"][0]
+        pairs = sorted(clause["tokens"], key=lambda tw: tw[1])
+        fig, ax = plt.subplots(figsize=(7, 3.6))
+        ax.barh([t for t, _ in pairs], [w for _, w in pairs],
+                color=["#9d2f2a" if w > 0 else "#1d5e54" for _, w in pairs])
+        ax.axvline(0, color="#999", linewidth=0.8)
+        ax.set_xlabel("LIME weight")
+        ax.set_title(f"{clause['categories'][0]} (model said unfair, {clause['unfair_probability']:.2f})", fontsize=10)
+        fig.tight_layout(); fig.savefig(os.path.join(figures_dir, "lime_single_clause.png"), dpi=150); plt.close(fig)
+        written.append("lime_single_clause.png")
+
+    if category_tokens:
+        items = [(c, t) for c, t in category_tokens["categories"].items() if t]
+        fig, axes = plt.subplots(2, 4, figsize=(15, 6))
+        for ax, (category, tops) in zip(axes.flat, items):
+            tops = tops[::-1]
+            ax.barh([t["token"] for t in tops], [t["mean_weight"] for t in tops], color="#1d5e54")
+            ax.set_title(category, fontsize=9)
+            ax.tick_params(labelsize=8)
+        for ax in axes.flat[len(items):]:
+            ax.axis("off")
+        fig.suptitle("What drives each unfairness category (LIME, per-category output)", fontsize=11)
+        fig.tight_layout(); fig.savefig(os.path.join(figures_dir, "lime_by_category.png"), dpi=150); plt.close(fig)
+        written.append("lime_by_category.png")
+
+    if agreement_data:
+        rows = agreement_data["per_clause"][:12]
+        fig, ax = plt.subplots(figsize=(7, 4))
+        ax.bar(range(len(rows)), [r["overlap"] for r in rows], color="#1d5e54")
+        ax.axhline(agreement_data["mean_overlap"], color="#9d2f2a", linestyle="--",
+                   label=f"mean {agreement_data['mean_overlap']:.1%}")
+        ax.set_xlabel("clause"); ax.set_ylabel("share of named words shared")
+        ax.set_title("LIME and SHAP: do they name the same words?"); ax.legend()
+        fig.tight_layout(); fig.savefig(os.path.join(figures_dir, "lime_shap_agreement.png"), dpi=150); plt.close(fig)
+        written.append("lime_shap_agreement.png")
+
+    # highlighted text: the attribution shown on the clause itself
+    if tokens:
+        blocks = []
+        for clause in tokens["per_clause"][:6]:
+            weights = {t.lower(): w for t, w in clause["tokens"]}
+            strongest = max((abs(w) for w in weights.values()), default=1)
+            words = "".join(
+                f'<span style="{shade(weights.get(word.lower(), 0), strongest)}">{word}</span>'
+                for word in __import__("re").findall(r"\S+\s*", clause["text"]))
+            blocks.append(f'<p class="meta">{clause["categories"][0]} - model said unfair '
+                          f'({clause["unfair_probability"]:.2f})</p><p class="clause">{words}</p>')
+        html = ("<title>Attributions on the clause</title><style>body{font-family:system-ui;max-width:48rem;"
+                "margin:2rem auto;line-height:2;padding:0 1rem}.meta{font:600 12px system-ui;color:#555;"
+                "margin:1.6rem 0 .3rem}.clause{font-size:15px}</style>"
+                "<h2>Where Legal-BERT looked</h2><p style='color:#555;font-size:13px'>Red pushes the clause "
+                "towards \"unfair\", green pulls it away. Shade is the strength of the LIME weight.</p>"
+                + "".join(blocks))
+        with open(os.path.join(figures_dir, "highlighted_clauses.html"), "w") as f:
+            f.write(html)
+        written.append("highlighted_clauses.html")
+
+    print(f"wrote {len(written)} files to {figures_dir}:")
+    for name in written:
+        print("  -", name)
+
+
 def main():
     clause_count = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     samples = int(sys.argv[2]) if len(sys.argv) > 2 else 400
@@ -234,6 +384,10 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if mode == "control":
         control()
+    elif mode == "categories":
+        categories(*(int(a) for a in sys.argv[2:4]))
+    elif mode == "figures":
+        figures()
     elif mode == "agreement":
         agreement(*(int(a) for a in sys.argv[2:4]))
     else:

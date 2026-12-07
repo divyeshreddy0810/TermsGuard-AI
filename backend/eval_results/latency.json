@@ -1,0 +1,51 @@
+{
+  "note": "backend /process time (warm models); reading time = words / 238 wpm",
+  "pages": [
+    {
+      "page": "apple-tos",
+      "runs": 5,
+      "median_seconds": 1.25,
+      "min_seconds": 1.19,
+      "max_seconds": 1.38,
+      "words_on_page": 3406,
+      "estimated_manual_reading_minutes": 14.3
+    },
+    {
+      "page": "github-tos",
+      "runs": 5,
+      "median_seconds": 5.07,
+      "min_seconds": 3.43,
+      "max_seconds": 8.21,
+      "words_on_page": 7487,
+      "estimated_manual_reading_minutes": 31.5
+    },
+    {
+      "page": "google-privacy",
+      "runs": 5,
+      "median_seconds": 7.0,
+      "min_seconds": 6.16,
+      "max_seconds": 7.38,
+      "words_on_page": 14525,
+      "estimated_manual_reading_minutes": 61.0
+    },
+    {
+      "page": "google-tos",
+      "runs": 5,
+      "median_seconds": 2.66,
+      "min_seconds": 2.38,
+      "max_seconds": 3.55,
+      "words_on_page": 5752,
+      "estimated_manual_reading_minutes": 24.2
+    },
+    {
+      "page": "wikimedia-tos",
+      "runs": 5,
+      "median_seconds": 3.77,
+      "min_seconds": 3.65,
+      "max_seconds": 3.94,
+      "words_on_page": 8139,
+      "estimated_manual_reading_minutes": 34.2
+    }
+  ],
+  "average_median_seconds": 3.95
+}

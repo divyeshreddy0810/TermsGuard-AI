@@ -1,0 +1,262 @@
+{
+ "clauses_per_category": 8,
+ "samples_per_clause": 400,
+ "categories": {
+  "Limitation of liability": [
+   {
+    "token": "liability",
+    "clauses": 5,
+    "mean_weight": 0.1705
+   },
+   {
+    "token": "for",
+    "clauses": 6,
+    "mean_weight": 0.0944
+   },
+   {
+    "token": "terminate",
+    "clauses": 2,
+    "mean_weight": 0.0843
+   },
+   {
+    "token": "any",
+    "clauses": 3,
+    "mean_weight": 0.055
+   },
+   {
+    "token": "to",
+    "clauses": 2,
+    "mean_weight": 0.0785
+   },
+   {
+    "token": "refuse",
+    "clauses": 2,
+    "mean_weight": 0.077
+   }
+  ],
+  "Unilateral termination": [
+   {
+    "token": "terminate",
+    "clauses": 9,
+    "mean_weight": 0.186
+   },
+   {
+    "token": "to",
+    "clauses": 6,
+    "mean_weight": 0.1515
+   },
+   {
+    "token": "right",
+    "clauses": 6,
+    "mean_weight": 0.1406
+   },
+   {
+    "token": "suspend",
+    "clauses": 2,
+    "mean_weight": 0.2532
+   },
+   {
+    "token": "or",
+    "clauses": 5,
+    "mean_weight": 0.1008
+   },
+   {
+    "token": "any",
+    "clauses": 2,
+    "mean_weight": 0.1407
+   }
+  ],
+  "Unilateral change": [
+   {
+    "token": "time",
+    "clauses": 7,
+    "mean_weight": 0.1324
+   },
+   {
+    "token": "change",
+    "clauses": 3,
+    "mean_weight": 0.1963
+   },
+   {
+    "token": "may",
+    "clauses": 4,
+    "mean_weight": 0.1206
+   },
+   {
+    "token": "to",
+    "clauses": 4,
+    "mean_weight": 0.1082
+   },
+   {
+    "token": "any",
+    "clauses": 4,
+    "mean_weight": 0.0867
+   },
+   {
+    "token": "or",
+    "clauses": 2,
+    "mean_weight": 0.1478
+   }
+  ],
+  "Content removal": [
+   {
+    "token": "or",
+    "clauses": 6,
+    "mean_weight": 0.1171
+   },
+   {
+    "token": "remove",
+    "clauses": 5,
+    "mean_weight": 0.1192
+   },
+   {
+    "token": "terminate",
+    "clauses": 4,
+    "mean_weight": 0.1376
+   },
+   {
+    "token": "to",
+    "clauses": 6,
+    "mean_weight": 0.0669
+   },
+   {
+    "token": "and",
+    "clauses": 4,
+    "mean_weight": 0.0793
+   },
+   {
+    "token": "may",
+    "clauses": 2,
+    "mean_weight": 0.1158
+   }
+  ],
+  "Contract by using": [
+   {
+    "token": "agree",
+    "clauses": 6,
+    "mean_weight": 0.1038
+   },
+   {
+    "token": "bound",
+    "clauses": 4,
+    "mean_weight": 0.1553
+   },
+   {
+    "token": "to",
+    "clauses": 6,
+    "mean_weight": 0.093
+   },
+   {
+    "token": "by",
+    "clauses": 4,
+    "mean_weight": 0.1053
+   },
+   {
+    "token": "terms",
+    "clauses": 4,
+    "mean_weight": 0.0982
+   },
+   {
+    "token": "you",
+    "clauses": 4,
+    "mean_weight": 0.0862
+   }
+  ],
+  "Choice of law": [
+   {
+    "token": "laws",
+    "clauses": 10,
+    "mean_weight": 0.159
+   },
+   {
+    "token": "the",
+    "clauses": 7,
+    "mean_weight": 0.1256
+   },
+   {
+    "token": "conflict",
+    "clauses": 4,
+    "mean_weight": 0.2052
+   },
+   {
+    "token": "of",
+    "clauses": 5,
+    "mean_weight": 0.139
+   },
+   {
+    "token": "governed",
+    "clauses": 3,
+    "mean_weight": 0.1998
+   },
+   {
+    "token": "govern",
+    "clauses": 2,
+    "mean_weight": 0.1336
+   }
+  ],
+  "Jurisdiction": [
+   {
+    "token": "courts",
+    "clauses": 9,
+    "mean_weight": 0.2263
+   },
+   {
+    "token": "jurisdiction",
+    "clauses": 6,
+    "mean_weight": 0.2864
+   },
+   {
+    "token": "personal",
+    "clauses": 4,
+    "mean_weight": 0.1585
+   },
+   {
+    "token": "of",
+    "clauses": 3,
+    "mean_weight": 0.1295
+   },
+   {
+    "token": "the",
+    "clauses": 3,
+    "mean_weight": 0.1058
+   },
+   {
+    "token": "to",
+    "clauses": 3,
+    "mean_weight": 0.1056
+   }
+  ],
+  "Arbitration": [
+   {
+    "token": "arbitration",
+    "clauses": 1,
+    "mean_weight": 0.2024
+   },
+   {
+    "token": "resolved",
+    "clauses": 1,
+    "mean_weight": 0.1667
+   },
+   {
+    "token": "by",
+    "clauses": 1,
+    "mean_weight": 0.1422
+   },
+   {
+    "token": "or",
+    "clauses": 1,
+    "mean_weight": 0.1199
+   },
+   {
+    "token": "the",
+    "clauses": 1,
+    "mean_weight": 0.111
+   },
+   {
+    "token": "be",
+    "clauses": 1,
+    "mean_weight": 0.1078
+   }
+  ]
+ }
+}

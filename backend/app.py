@@ -47,8 +47,6 @@ CORS(app, origins=r"chrome-extension://.*")
 # ============================================
 # PIPELINE SETTINGS (Section III.D optimisations)
 # ============================================
-MAX_INPUT_CHARS = 3000   # input text truncated before processing
-MAX_SENTENCES = 15       # sentences classified per analysis
 CHUNK_TOKENS = 512       # chunk length in embedding-model tokens, [CLS]/[SEP] included
 CHUNK_OVERLAP = 50       # tokens shared by consecutive chunks
 TOP_K = 3                # reference clauses retrieved per chunk, and chunks passed to the LLM
@@ -648,8 +646,8 @@ def classify_clauses(sentences, rag=DEFAULT_RAG, classifier=DEFAULT_CLASSIFIER, 
 def clean_page_text(text):
     """
     Keep the lines that read like prose. A page's visible text starts with menus,
-    buttons and headings; without this the first 3,000 characters analysed are
-    navigation rather than terms.
+    buttons and headings; without this the leading text analysed is navigation
+    rather than terms.
     """
     kept, seen = [], set()
     for line in text.splitlines():
@@ -780,14 +778,14 @@ def process_text():
             "links_count": 0
         }), 200
 
-    # 1. Strip navigation/headings, then apply the input limit to what is left
-    text = clean_page_text(text)[:MAX_INPUT_CHARS]
+    # 1. Strip navigation/headings; the whole page is analysed, no length limit
+    text = clean_page_text(text)
 
     # 2. Chunk -> embed -> FAISS top-3 reference clauses per chunk
     chunks = chunk_text(text)  # reported as coverage; retrieval now runs per clause
 
-    # 3. Classify the first MAX_SENTENCES sentences with Algorithm 1
-    sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+', text) if len(s.strip()) > 10][:MAX_SENTENCES]
+    # 3. Classify every sentence with Algorithm 1
+    sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+', text) if len(s.strip()) > 10]
 
     points = {"ethical": [], "non_ethical": [], "unclear": []}
     highlighted_indices = []

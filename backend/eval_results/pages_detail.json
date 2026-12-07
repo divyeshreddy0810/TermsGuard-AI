@@ -1,0 +1,115 @@
+{
+  "note": "every sentence of the cleaned page is classified; no input or sentence cap",
+  "pages": [
+    {
+      "page": "apple-tos",
+      "config": "default (similarity)",
+      "raw_page_chars": 20358,
+      "chars_after_cleaning": 19885,
+      "clauses_classified": 102,
+      "flagged_unfair": 15,
+      "called_fair": 87,
+      "seconds": 2.28,
+      "risk_level": "Low"
+    },
+    {
+      "page": "apple-tos",
+      "config": "best (legalbert-knn)",
+      "raw_page_chars": 20358,
+      "chars_after_cleaning": 19885,
+      "clauses_classified": 102,
+      "flagged_unfair": 16,
+      "called_fair": 86,
+      "seconds": 4.62,
+      "risk_level": "Low"
+    },
+    {
+      "page": "github-tos",
+      "config": "default (similarity)",
+      "raw_page_chars": 46204,
+      "chars_after_cleaning": 43669,
+      "clauses_classified": 338,
+      "flagged_unfair": 48,
+      "called_fair": 290,
+      "seconds": 5.54,
+      "risk_level": "Low"
+    },
+    {
+      "page": "github-tos",
+      "config": "best (legalbert-knn)",
+      "raw_page_chars": 46204,
+      "chars_after_cleaning": 43669,
+      "clauses_classified": 338,
+      "flagged_unfair": 23,
+      "called_fair": 315,
+      "seconds": 12.08,
+      "risk_level": "Low"
+    },
+    {
+      "page": "google-privacy",
+      "config": "default (similarity)",
+      "raw_page_chars": 91095,
+      "chars_after_cleaning": 73016,
+      "clauses_classified": 574,
+      "flagged_unfair": 255,
+      "called_fair": 319,
+      "seconds": 6.64,
+      "risk_level": "Low"
+    },
+    {
+      "page": "google-privacy",
+      "config": "best (legalbert-knn)",
+      "raw_page_chars": 91095,
+      "chars_after_cleaning": 73016,
+      "clauses_classified": 574,
+      "flagged_unfair": 2,
+      "called_fair": 572,
+      "seconds": 13.46,
+      "risk_level": "Low"
+    },
+    {
+      "page": "google-tos",
+      "config": "default (similarity)",
+      "raw_page_chars": 35974,
+      "chars_after_cleaning": 31032,
+      "clauses_classified": 262,
+      "flagged_unfair": 35,
+      "called_fair": 227,
+      "seconds": 3.26,
+      "risk_level": "Low"
+    },
+    {
+      "page": "google-tos",
+      "config": "best (legalbert-knn)",
+      "raw_page_chars": 35974,
+      "chars_after_cleaning": 31032,
+      "clauses_classified": 262,
+      "flagged_unfair": 12,
+      "called_fair": 250,
+      "seconds": 8.6,
+      "risk_level": "Low"
+    },
+    {
+      "page": "wikimedia-tos",
+      "config": "default (similarity)",
+      "raw_page_chars": 50910,
+      "chars_after_cleaning": 48074,
+      "clauses_classified": 309,
+      "flagged_unfair": 46,
+      "called_fair": 263,
+      "seconds": 5.1,
+      "risk_level": "Low"
+    },
+    {
+      "page": "wikimedia-tos",
+      "config": "best (legalbert-knn)",
+      "raw_page_chars": 50910,
+      "chars_after_cleaning": 48074,
+      "clauses_classified": 309,
+      "flagged_unfair": 18,
+      "called_fair": 291,
+      "seconds": 19.31,
+      "risk_level": "Low"
+    }
+  ]
+}
